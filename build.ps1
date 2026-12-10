@@ -4,15 +4,23 @@
 
 param([ValidateSet("all", "x64", "x86")][string]$Only = "all")
 
-$ErrorActionPreference = "Stop"
+# Native tools (rustup, cargo, npm) write progress to stderr. Windows PowerShell
+# would treat that as an error, so every native call goes through cmd and only
+# the exit code decides about success.
+$ErrorActionPreference = "Continue"
 Set-Location $PSScriptRoot
 
 function Step($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
+function Run($command) {
+    cmd /c "$command 2>&1"
+    if ($LASTEXITCODE -ne 0) { Write-Host "`nFEHLER / ERROR: $command (exit $LASTEXITCODE)" -ForegroundColor Red; exit 1 }
+}
 
 Step "Checking tools"
 foreach ($tool in "cargo", "rustup", "npm") {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
-        throw "$tool not found. Install Rust (https://rustup.rs) and Node.js (https://nodejs.org)."
+        Write-Host "$tool not found. Install Rust (https://rustup.rs) and Node.js (https://nodejs.org)." -ForegroundColor Red
+        exit 1
     }
 }
 
@@ -21,20 +29,17 @@ if ($Only -in "all", "x64") { $targets += "x86_64-pc-windows-msvc" }
 if ($Only -in "all", "x86") { $targets += "i686-pc-windows-msvc" }
 
 Step "Installing Rust targets"
-foreach ($t in $targets) { rustup target add $t | Out-Null }
+foreach ($t in $targets) { Run "rustup target add $t" }
 
 Step "Installing npm packages"
-npm ci
-if ($LASTEXITCODE -ne 0) { npm install }
+Run "npm ci --no-audit --no-fund"
 
 Step "Running crypto test suite"
-cargo test -p hexseal-core --release
-if ($LASTEXITCODE -ne 0) { throw "Tests failed - build aborted." }
+Run "cargo test -p hexseal-core --release"
 
 foreach ($t in $targets) {
     Step "Building installer for $t"
-    npx tauri build --target $t
-    if ($LASTEXITCODE -ne 0) { throw "Build for $t failed." }
+    Run "npx tauri build --target $t"
 }
 
 Step "Done"
