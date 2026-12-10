@@ -1,4 +1,4 @@
-# HexSeal – builds the Windows installers (64 and 32 bit) and the update manifest
+# HexSeal - builds the Windows installers (64 and 32 bit) and the update manifest
 # Usage:  .\build.ps1          (both)
 #         .\build.ps1 -Only x64
 
@@ -84,7 +84,7 @@ foreach ($t in $targets) {
 }
 $manifest = [ordered]@{
     version  = $version
-    notes    = "HexSeal $version – https://github.com/RootShellDev/hexseal/releases/tag/v$version"
+    notes    = "HexSeal $version - https://github.com/RootShellDev/hexseal/releases/tag/v$version"
     pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
     platforms = $platforms
 }
