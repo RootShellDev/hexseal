@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  🇬🇧 English · <a href="README.de.md">🇩🇪 Deutsch</a>
+  🌐 <a href="https://rootshelldev.org/hexseal/">rootshelldev.org/hexseal</a> · 🇬🇧 English · <a href="README.de.md">🇩🇪 Deutsch</a>
 </p>
 
 ![HexSeal – Encrypt](docs/screenshots/encrypt.png)
