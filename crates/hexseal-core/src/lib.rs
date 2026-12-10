@@ -17,6 +17,7 @@ pub mod ops;
 pub mod password;
 pub mod shred;
 pub mod stream;
+pub mod volume;
 
 pub use error::{Error, Result};
 pub use format::Suite;
