@@ -17,6 +17,7 @@ import { renderKeys } from "./views/keys";
 import { renderSettings } from "./views/settings";
 import { renderShred } from "./views/shred";
 import { openVaultFromLaunch, refreshMounted, renderVaults } from "./views/vaults";
+import { scheduleAutoUpdate } from "./lib/updater";
 
 const win = getCurrentWindow();
 const app = document.getElementById("app")!;
@@ -161,6 +162,7 @@ async function start() {
   await listen<LaunchRequest>("hexseal://open", (e) => queueLaunch(e.payload));
   const req = await api.launchRequest();
   if (req) queueLaunch(req);
+  scheduleAutoUpdate();
 }
 
 start();

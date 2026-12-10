@@ -10,6 +10,7 @@ export interface Settings {
   shredOriginals: boolean;
   shredPasses: number;
   clearClipboard: boolean;
+  autoUpdate: boolean;
 }
 
 const KEY = "hexseal.settings.v1";
@@ -23,6 +24,7 @@ const defaults = (): Settings => ({
   shredOriginals: false,
   shredPasses: 1,
   clearClipboard: true,
+  autoUpdate: true,
 });
 
 function load(): Settings {

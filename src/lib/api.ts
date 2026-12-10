@@ -154,6 +154,7 @@ export const api = {
   vaultCapacity: (size: number) => invoke<number>("vault_capacity", { size }),
   bitlockerStatus: () => invoke<BitlockerVolume[]>("bitlocker_status"),
   bitlockerOpenSettings: () => invoke<void>("bitlocker_open_settings"),
+  vaultPrepareUpdate: () => invoke<void>("vault_prepare_update"),
 };
 
 export function isCmdError(e: unknown): e is CmdError {

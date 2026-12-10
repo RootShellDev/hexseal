@@ -7,6 +7,7 @@ import { applyTheme, saveSettings, settings } from "../lib/settings";
 import { segmented, toggle } from "../lib/ui";
 import { rerender, store } from "../state";
 import { header } from "./common";
+import { checkForUpdate } from "../lib/updater";
 import logoUrl from "../logo.svg";
 
 let version = "";
@@ -74,6 +75,23 @@ export function renderSettings(): HTMLElement {
           t("set.theme"),
         ),
         toggle(t("set.clipboard"), null, settings.clearClipboard, (v) => ((settings.clearClipboard = v), persist())),
+        h("h3.panel-title", null, t("upd.title")),
+        toggle(t("upd.auto"), t("upd.autoHint"), settings.autoUpdate, (v) => ((settings.autoUpdate = v), persist())),
+        h(
+          "button.btn.secondary.sm",
+          {
+            on: {
+              click: async (e: Event) => {
+                const b = e.currentTarget as HTMLButtonElement;
+                b.classList.add("busy");
+                await checkForUpdate(true);
+                b.classList.remove("busy");
+              },
+            },
+          },
+          h("span", { html: icons.download }),
+          t("upd.check"),
+        ),
       ),
       h(
         "section.panel",

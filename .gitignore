@@ -8,3 +8,6 @@ src-tauri/gen/
 Thumbs.db
 build.log
 build-done.txt
+release/
+*.key
+*.key.pub

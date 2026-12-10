@@ -1879,6 +1879,21 @@ h4.mini {
   color: var(--warn) !important;
 }
 
+pre.notes {
+  max-height: 220px;
+  overflow: auto;
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  white-space: pre-wrap;
+  user-select: text;
+}
+
 /* ------------------------------------------------------------ animations */
 
 @keyframes rise {

@@ -32,6 +32,8 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(Jobs::default())
         .manage(Launch(Mutex::new(parse_args(std::env::args()))))
         .setup(|app| {
@@ -71,6 +73,7 @@ pub fn run() {
             vault_cmds::vault_capacity,
             vault_cmds::bitlocker_status,
             vault_cmds::bitlocker_open_settings,
+            vault_cmds::vault_prepare_update,
         ])
         .build(tauri::generate_context!())
         .expect("error while building HexSeal")

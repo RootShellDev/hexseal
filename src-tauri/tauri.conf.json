@@ -93,6 +93,18 @@
         "sidebarImage": "windows/nsis-sidebar.bmp",
         "installerHooks": "windows/hooks.nsh"
       }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [
+        "https://github.com/RootShellDev/hexseal/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

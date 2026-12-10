@@ -26,6 +26,8 @@
           "url": "https://github.com/RootShellDev/hexseal"
         }
       ]
-    }
+    },
+    "updater:default",
+    "process:allow-restart"
   ]
 }

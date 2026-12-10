@@ -242,6 +242,18 @@ export const en = {
   "err.unmount_failed": "Could not unmount – close open files on the drive",
   "err.busy": "Vaults are still mounted",
   "err.bitlocker": "BitLocker status could not be read",
+  "upd.title": "Update",
+  "upd.available": "Version {v} is available",
+  "upd.installing": "Downloading and installing the update…",
+  "upd.restart": "HexSeal restarts automatically afterwards.",
+  "upd.latest": "HexSeal is up to date",
+  "upd.check": "Check for updates",
+  "upd.auto": "Install updates automatically",
+  "upd.autoHint": "Checked at every start. Every update is verified with RootShellDev's digital signature before it is installed.",
+  "upd.busy": "Vaults are still mounted. They will be unmounted for the update.",
+  "upd.now": "Update now",
+  "upd.later": "Later",
+  "upd.failed": "Update failed",
 };
 
 export type Key = keyof typeof en;

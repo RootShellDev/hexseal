@@ -247,6 +247,26 @@ pub fn bitlocker_open_settings() -> CmdResult<()> {
         .map_err(|e| err("io", e.to_string()))
 }
 
+/// Before an update: unmount every vault and stop the elevated service, so the
+/// installer can replace HexSeal.exe.
+#[tauri::command]
+pub async fn vault_prepare_update() -> CmdResult<()> {
+    blocking(|| {
+        if vault::is_running() {
+            call(json!({"cmd": "unmount_all"}), 120)?;
+            call(json!({"cmd": "shutdown"}), 10)?;
+            for _ in 0..40 {
+                if !vault::is_running() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(150));
+            }
+        }
+        Ok(())
+    })
+    .await
+}
+
 /// Stop the service when the app closes, unless vaults are still mounted.
 pub fn shutdown_if_idle() {
     if vault::is_running() {

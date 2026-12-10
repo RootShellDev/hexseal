@@ -239,6 +239,11 @@ export function itemList(items: PathInfo[], onRemove: (i: number) => void, extra
 
 // ------------------------------------------------------------ job runner ---
 
+let activeJobs = 0;
+export function isJobActive() {
+  return activeJobs > 0;
+}
+
 const PHASE_KEY: Record<string, Key> = { kdf: "job.kdf", verify: "job.verify", shred: "job.shred", format: "job.format" };
 
 function fmtEta(sec: number): string {
@@ -289,6 +294,7 @@ export async function runJob(opts: {
   });
 
   let results: ItemResult[] | null = null;
+  activeJobs++;
   try {
     results = await opts.run();
   } catch (e) {
@@ -296,6 +302,8 @@ export async function runJob(opts: {
     m.close();
     toast(errorText(e), "err");
     return null;
+  } finally {
+    activeJobs--;
   }
   un();
   showResults(m, results);
