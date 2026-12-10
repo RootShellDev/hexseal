@@ -16,6 +16,7 @@ import { renderEncrypt } from "./views/encrypt";
 import { renderKeys } from "./views/keys";
 import { renderSettings } from "./views/settings";
 import { renderShred } from "./views/shred";
+import { openVaultFromLaunch, refreshMounted, renderVaults } from "./views/vaults";
 
 const win = getCurrentWindow();
 const app = document.getElementById("app")!;
@@ -23,6 +24,7 @@ const app = document.getElementById("app")!;
 const NAV: { view: View; icon: string; key: Parameters<typeof t>[0] }[] = [
   { view: "encrypt", icon: icons.lock, key: "nav.encrypt" },
   { view: "decrypt", icon: icons.unlock, key: "nav.decrypt" },
+  { view: "vaults", icon: icons.drive, key: "nav.vaults" },
   { view: "keys", icon: icons.key, key: "nav.keys" },
   { view: "shred", icon: icons.shred, key: "nav.shred" },
 ];
@@ -67,6 +69,8 @@ function renderView(): HTMLElement {
   switch (store.view) {
     case "decrypt":
       return renderDecrypt();
+    case "vaults":
+      return renderVaults();
     case "keys":
       return renderKeys();
     case "shred":
@@ -94,6 +98,7 @@ function render() {
 function go(v: View) {
   store.view = v;
   render();
+  if (v === "vaults") refreshMounted().then(render);
 }
 
 onChange(render);
@@ -130,7 +135,14 @@ function queueLaunch(req: LaunchRequest) {
   timer = window.setTimeout(() => {
     const r = pending!;
     pending = null;
-    addPaths(r.mode === "auto" ? "auto" : r.mode, r.paths);
+    const vaults = r.paths.filter((p) => p.toLowerCase().endsWith(".hxv"));
+    const rest = r.paths.filter((p) => !p.toLowerCase().endsWith(".hxv"));
+    if (vaults.length && r.mode !== "shred") {
+      store.view = "vaults";
+      render();
+      openVaultFromLaunch(vaults);
+    }
+    if (rest.length || r.mode === "shred") addPaths(r.mode === "auto" ? "auto" : r.mode, r.mode === "shred" ? r.paths : rest);
   }, 250);
 }
 
@@ -144,6 +156,7 @@ async function start() {
     if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) e.preventDefault();
   });
   await refreshKeys();
+  await refreshMounted();
   render();
   await listen<LaunchRequest>("hexseal://open", (e) => queueLaunch(e.payload));
   const req = await api.launchRequest();

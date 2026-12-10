@@ -22,6 +22,8 @@ pub enum Error {
     Kdf,
     #[error("encryption failure")]
     Crypto,
+    #[error("write refused: volume is read-only or protects a hidden volume")]
+    WriteProtected,
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -40,6 +42,7 @@ impl Error {
             Error::Invalid(_) => "invalid",
             Error::Kdf => "kdf",
             Error::Crypto => "crypto",
+            Error::WriteProtected => "write_protected",
         }
     }
 }

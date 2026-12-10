@@ -91,3 +91,25 @@ Folders are stored as a POSIX tar stream with a single root entry `d/`. Links an
 ```
 
 `seed = ML-KEM d ‖ z (64) ‖ X25519 secret (32)`. Public key file `.hxpub` is the armored `ML-KEM ek (1568) ‖ X25519 pk (32)`.
+
+## Vault file `.hxv` (encrypted volume)
+
+A vault has no recognizable structure: header slots and sectors are indistinguishable from random data.
+
+```
+offset 0          64 KiB          128 KiB                        end-128 KiB   end-64 KiB
+[ slot 0: outer ][ slot 1: hidden ][ sector 0 … sector N ][ slot 2: outer ][ slot 3: hidden ]
+```
+
+**Header slot** (64 KiB): `salt[32] ‖ nonce[24] ‖ XChaCha20-Poly1305(KEK, nonce, AAD = "hexseal-volume-header", plain[256]) ‖ random`.
+Unused slots (no hidden volume) are random bytes. `KEK = Argon2id(password, salt, keyfile secret)` with 256 MiB / 3 passes, or – with a PIM – `64 MiB + PIM × 32 MiB` and `3 + PIM/16` passes.
+
+**Header plaintext** (256 bytes): `"HXV1" ‖ u16 version ‖ u16 flags ‖ volume_id[16] ‖ u64 data_start ‖ u64 sectors ‖ master_key[32] ‖ u64 created ‖ zero padding`.
+
+**Sector** (4136 bytes on disk, 4096 bytes payload): `nonce[24] ‖ ciphertext[4096] ‖ tag[16]`, `XChaCha20-Poly1305(master_key, random nonce per write, AAD = volume_id ‖ LE64(sector index))`.
+
+**Hidden volume:** occupies the last sectors of the outer data area, with its own header in slots 1/3 and its own master key. When the outer volume is opened with the hidden volume's credentials as well, writes into the hidden area are refused.
+
+**Integrity:** a hidden volume rejects every sector that fails authentication. An outer volume returns the unauthenticated decryption instead (random-looking bytes), because the hidden area must look exactly like that – otherwise reading the outer volume would reveal that a hidden volume exists.
+
+**Mounting:** the decrypted volume is served by an iSCSI target bound to `127.0.0.1` (random port, random 16-character CHAP secret, a single session) and attached with the Microsoft iSCSI initiator. Disks are initialised with MBR so no backup partition table is written at the end of the volume.

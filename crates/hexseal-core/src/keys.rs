@@ -249,7 +249,9 @@ fn combine(
 pub fn encapsulate(recipient: &PublicKey) -> Result<Encapsulated> {
     let ek = recipient.mlkem()?;
     let (ct, ss_m) = ek.encapsulate(&mut OsRng).map_err(|_| Error::Crypto)?;
-    let eph = StaticSecret::random_from_rng(OsRng);
+    let mut eph_bytes = Zeroizing::new([0u8; 32]);
+    OsRng.fill_bytes(eph_bytes.as_mut());
+    let eph = StaticSecret::from(*eph_bytes);
     let eph_pub = XPublic::from(&eph);
     let dh = eph.diffie_hellman(&recipient.x25519());
     if !dh.was_contributory() {

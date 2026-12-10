@@ -55,12 +55,12 @@ type CmdResult<T> = Result<T, CmdError>;
 pub struct Jobs(Mutex<HashMap<String, Arc<AtomicBool>>>);
 
 impl Jobs {
-    fn start(&self, id: &str) -> Arc<AtomicBool> {
+    pub fn start(&self, id: &str) -> Arc<AtomicBool> {
         let flag = Arc::new(AtomicBool::new(false));
         self.0.lock().unwrap().insert(id.to_string(), flag.clone());
         flag
     }
-    fn finish(&self, id: &str) {
+    pub fn finish(&self, id: &str) {
         self.0.lock().unwrap().remove(id);
     }
 }

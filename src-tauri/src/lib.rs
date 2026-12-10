@@ -1,5 +1,13 @@
 mod commands;
 mod keystore;
+mod vault;
+mod vault_cmds;
+
+pub use vault::state_path as vault_state_path;
+
+pub fn run_vault_service(state: &std::path::Path) -> ! {
+    vault::run_service(state)
+}
 
 use std::sync::Mutex;
 
@@ -51,7 +59,24 @@ pub fn run() {
             commands::contact_import_text,
             commands::contact_import_file,
             commands::key_delete,
+            vault_cmds::vault_service_status,
+            vault_cmds::vault_service_start,
+            vault_cmds::vault_list,
+            vault_cmds::vault_mount,
+            vault_cmds::vault_unmount,
+            vault_cmds::vault_unmount_all,
+            vault_cmds::vault_create,
+            vault_cmds::vault_change_password,
+            vault_cmds::vault_restore_headers,
+            vault_cmds::vault_capacity,
+            vault_cmds::bitlocker_status,
+            vault_cmds::bitlocker_open_settings,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running HexSeal");
+        .build(tauri::generate_context!())
+        .expect("error while building HexSeal")
+        .run(|_app, event| {
+            if let tauri::RunEvent::Exit = event {
+                vault_cmds::shutdown_if_idle();
+            }
+        });
 }

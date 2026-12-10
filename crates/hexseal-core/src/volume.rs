@@ -14,9 +14,13 @@
 //!   `nonce ‖ ciphertext ‖ tag`. An unused hidden slot is pure randomness, so
 //!   the existence of a hidden volume cannot be proven without its password.
 //! * Each 4 KiB sector is sealed with XChaCha20-Poly1305 under a fresh random
-//!   nonce on every write. The sector number and volume id are authenticated,
-//!   so sectors cannot be modified, swapped or moved without detection.
-//!   (Replaying an older version of the *same* sector is not detected.)
+//!   nonce on every write, with sector number and volume id authenticated.
+//!   A hidden volume rejects any modified, swapped or moved sector.
+//!   An outer volume must not reveal that a hidden volume exists, so reading
+//!   a sector that fails authentication there (the hidden area looks exactly
+//!   like that) returns unauthenticated decryption – random-looking bytes –
+//!   instead of an error, as VeraCrypt does for every sector.
+//!   (Replaying an older version of the *same* sector is never detected.)
 //! * The hidden volume occupies the last sectors of the outer volume's data
 //!   area. Mounting the outer volume with the hidden password as well enables
 //!   protection: writes that would overwrite the hidden volume are refused.
@@ -27,6 +31,8 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use chacha20::XChaCha20;
+use chacha20::cipher::{KeyIvInit, StreamCipher, StreamCipherSeek};
 use chacha20poly1305::aead::{AeadInPlace, KeyInit};
 use chacha20poly1305::{XChaCha20Poly1305, XNonce};
 use rand_core::{OsRng, RngCore};
@@ -216,6 +222,7 @@ fn total_size(f: &File) -> Result<u64> {
 pub struct Volume {
     file: File,
     cipher: XChaCha20Poly1305,
+    master: Zeroizing<[u8; 32]>,
     volume_id: [u8; 16],
     data_start: u64,
     sectors: u64,
@@ -324,6 +331,7 @@ impl Volume {
         Self {
             file,
             cipher: XChaCha20Poly1305::new((&*h.master).into()),
+            master: h.master.clone(),
             volume_id: h.volume_id,
             data_start: h.data_start,
             sectors: h.sectors,
@@ -350,8 +358,8 @@ impl Volume {
                     return Err(Error::Tampered);
                 }
                 let mut limit = h.sectors;
-                if kind == Kind::Outer {
-                    if let Some(pc) = protect {
+                if kind == Kind::Outer
+                    && let Some(pc) = protect {
                         let hidden = match try_slot(&file, total, 1, pc)? {
                             Some(x) => Some(x),
                             None => try_slot(&file, total, 3, pc)?,
@@ -359,7 +367,6 @@ impl Volume {
                         .ok_or(Error::WrongCredentials)?;
                         limit = (hidden.data_start - h.data_start) / PHYS as u64;
                     }
-                }
                 let mut v = Self::from_header(file, &h, kind, limit);
                 v.read_only = read_only;
                 return Ok(v);
@@ -374,6 +381,10 @@ impl Volume {
 
     pub fn size_bytes(&self) -> u64 {
         self.sectors * SECTOR as u64
+    }
+
+    pub fn is_read_only(&self) -> bool {
+        self.read_only
     }
 
     pub fn is_protected(&self) -> bool {
@@ -393,7 +404,7 @@ impl Volume {
 
     /// Read `buf.len() / 4096` sectors starting at `first`.
     pub fn read_sectors(&self, first: u64, buf: &mut [u8]) -> Result<()> {
-        if buf.len() % SECTOR != 0 {
+        if !buf.len().is_multiple_of(SECTOR) {
             return Err(Error::Invalid("unaligned read".into()));
         }
         let n = (buf.len() / SECTOR) as u64;
@@ -406,9 +417,24 @@ impl Volume {
             let p = &mut raw[i * PHYS..(i + 1) * PHYS];
             let (nonce, rest) = p.split_at_mut(NONCE);
             let (ct, tag) = rest.split_at_mut(SECTOR);
-            self.cipher
+            let backup = if self.kind == Kind::Outer { Some(Zeroizing::new(ct.to_vec())) } else { None };
+            if self
+                .cipher
                 .decrypt_in_place_detached(XNonce::from_slice(nonce), &self.aad(first + i as u64), ct, (&*tag).into())
-                .map_err(|_| Error::Tampered)?;
+                .is_err()
+            {
+                match backup {
+                    // Outer volume: behave like plain XTS-style encryption so the
+                    // hidden area cannot be told apart from free space.
+                    Some(orig) => {
+                        ct.copy_from_slice(&orig);
+                        let mut c = XChaCha20::new((&*self.master).into(), XNonce::from_slice(nonce));
+                        c.seek(64u64);
+                        c.apply_keystream(ct);
+                    }
+                    None => return Err(Error::Tampered),
+                }
+            }
             buf[i * SECTOR..(i + 1) * SECTOR].copy_from_slice(ct);
         }
         Ok(())
@@ -417,9 +443,9 @@ impl Volume {
     /// Write `data.len() / 4096` sectors starting at `first`.
     pub fn write_sectors(&self, first: u64, data: &[u8]) -> Result<()> {
         if self.read_only {
-            return Err(Error::Invalid("volume is read-only".into()));
+            return Err(Error::WriteProtected);
         }
-        if data.len() % SECTOR != 0 {
+        if !data.len().is_multiple_of(SECTOR) {
             return Err(Error::Invalid("unaligned write".into()));
         }
         let n = (data.len() / SECTOR) as u64;
@@ -428,7 +454,7 @@ impl Volume {
             return Err(Error::Invalid("write beyond volume".into()));
         }
         if end > self.write_limit {
-            return Err(Error::Invalid("write blocked: hidden volume is protected".into()));
+            return Err(Error::WriteProtected);
         }
         let mut raw = Zeroizing::new(vec![0u8; n as usize * PHYS]);
         for i in 0..n as usize {

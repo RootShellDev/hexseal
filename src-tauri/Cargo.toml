@@ -13,6 +13,8 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [dependencies]
 hexseal-core = { path = "../crates/hexseal-core" }
+hexseal-iscsi = { path = "../crates/hexseal-iscsi" }
+rand_core = { version = "0.6", features = ["getrandom"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = "2"

@@ -239,7 +239,7 @@ export function itemList(items: PathInfo[], onRemove: (i: number) => void, extra
 
 // ------------------------------------------------------------ job runner ---
 
-const PHASE_KEY: Record<string, Key> = { kdf: "job.kdf", verify: "job.verify", shred: "job.shred" };
+const PHASE_KEY: Record<string, Key> = { kdf: "job.kdf", verify: "job.verify", shred: "job.shred", format: "job.format" };
 
 function fmtEta(sec: number): string {
   if (!isFinite(sec) || sec <= 0) return "";
@@ -273,8 +273,8 @@ export async function runJob(opts: {
       if (p.item !== lastItem) lastItem = p.item;
       t0 = performance.now();
     }
-    title.textContent = p.name;
-    const indeterminate = p.phase === "kdf" || p.phase === "shred" || p.total === 0;
+    if (p.name) title.textContent = p.name;
+    const indeterminate = p.phase === "kdf" || p.phase === "shred" || p.phase === "format" || p.total === 0;
     bar.classList.toggle("indeterminate", indeterminate);
     const pct = indeterminate ? 0 : Math.min(100, (p.done / p.total) * 100);
     fill.style.transform = `scaleX(${pct / 100})`;

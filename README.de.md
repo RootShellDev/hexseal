@@ -24,6 +24,9 @@
 - **Kaskaden-Modus** – optional AES-256-GCM *und* XChaCha20-Poly1305, damit die Daten geschützt bleiben, selbst wenn ein Verfahren eines Tages gebrochen wird.
 - **Versteckte Dateinamen** – speichert den echten Namen auf Wunsch nur verschlüsselt.
 - **Geprüftes Schreiben** – jede Datei wird nach dem Verschlüsseln erneut gelesen und verifiziert.
+- **Tresore als Laufwerk** – verschlüsselte Container erscheinen im Explorer mit eigenem Laufwerksbuchstaben (NTFS oder exFAT), ohne zusätzlichen Treiber.
+- **Versteckte Volumes** – ein zweiter Tresor im Tresor mit eigenem Passwort, nicht nachweisbar; Schutzmodus verhindert versehentliches Überschreiben.
+- **BitLocker-Übersicht** – Status aller Laufwerke inklusive Warnung bei fehlendem Wiederherstellungsschlüssel.
 - **Schredder** – Originale überschreiben und löschen (1, 3 oder 7 Durchläufe).
 - **10 Sprachen** – Deutsch, English, Français, Español, Italiano, Nederlands, Polski, Português (BR), Türkçe, Русский.
 - **Dunkles & helles Design**, Explorer-Kontextmenü, `.hxs`-Dateizuordnung, Installer für 32 und 64 Bit.
@@ -39,7 +42,9 @@ VeraCrypt ist ein hervorragendes, unabhängig auditiertes Werkzeug für Festplat
 | Speicherharte Passwort-Ableitung | ✅ Argon2id | ✅ Argon2id (Nicht-System-Volumes) |
 | Einzelne Dateien/Ordner ohne Container | ✅ | ❌ |
 | Verschlüsselungs-Kaskaden | ✅ | ✅ |
-| System-/Komplettverschlüsselung, versteckte Volumes | ❌ | ✅ |
+| Verschlüsselte Laufwerke mit Laufwerksbuchstaben | ✅ | ✅ |
+| Versteckte Volumes mit Schutzmodus | ✅ | ✅ |
+| Systemlaufwerk C: | über BitLocker | ✅ eigener Bootloader |
 | Unabhängiges Sicherheits-Audit | ⏳ noch nicht | ✅ |
 
 ## Screenshots
@@ -57,6 +62,8 @@ VeraCrypt ist ein hervorragendes, unabhängig auditiertes Werkzeug für Festplat
 ## Bedienung
 
 **Verschlüsseln:** Dateien oder Ordner hinzufügen → Passwort eingeben (oder *Generieren*) → optional Schlüsseldateien oder PQ-Empfänger wählen → **Verschlüsseln**. Das Ergebnis `name.hxs` liegt neben dem Original.
+
+**Tresor:** *Tresore* → *Neuer Tresor* → Speicherort, Größe und Passwort wählen. Danach *Einbinden* – der Tresor erscheint als Laufwerk. Beim ersten Einbinden pro Sitzung fragt Windows nach Administratorrechten.
 
 **Entschlüsseln:** `.hxs`-Datei öffnen → Passwort eingeben oder *Mein Schlüssel* wählen → **Entschlüsseln**.
 

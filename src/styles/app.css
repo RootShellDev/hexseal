@@ -1698,6 +1698,187 @@ select.input {
   color: var(--accent);
 }
 
+/* ---------------------------------------------------------------- vaults */
+
+.vault-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vault-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  animation: rise 220ms var(--ease-out) both;
+}
+
+.vault-card.on {
+  border-color: var(--accent-line);
+  background: linear-gradient(90deg, var(--accent-soft), transparent 60%), var(--surface-2);
+}
+
+.vc-hex {
+  width: 40px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--surface-3);
+  color: var(--accent);
+}
+
+.vault-card.on .vc-hex {
+  background: var(--accent-grad);
+  color: var(--accent-ink);
+}
+
+.vc-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vc-main strong,
+.vc-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vc-path {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.vc-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.vc-actions .btn {
+  margin-left: 6px;
+}
+
+.sub-box {
+  margin: 4px 0 16px;
+  padding: 14px;
+  border-left: 2px solid var(--accent-line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-2);
+}
+
+.sub-box[hidden] {
+  display: none;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.size-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.size-input .input {
+  max-width: 140px;
+}
+
+.size-input span {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+details.adv {
+  margin-bottom: 14px;
+}
+
+details.adv summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  margin-bottom: 8px;
+}
+
+.vault-path {
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+h4.mini {
+  margin: 6px 0 10px;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.bl-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bl-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.bl-list li > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.bl-list small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.bl-list li > span:last-child {
+  color: var(--warn);
+}
+
+.bl-list li.ok > span:last-child {
+  color: var(--ok);
+}
+
+.bl-letter {
+  min-width: 28px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.warn-text {
+  color: var(--warn) !important;
+}
+
 /* ------------------------------------------------------------ animations */
 
 @keyframes rise {

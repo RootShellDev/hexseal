@@ -42,7 +42,7 @@ export interface ProgressEvent {
   item: number;
   items: number;
   name: string;
-  phase: "kdf" | "process" | "verify" | "shred";
+  phase: "kdf" | "process" | "verify" | "shred" | "format";
   done: number;
   total: number;
 }
@@ -50,6 +50,46 @@ export interface ProgressEvent {
 export interface LaunchRequest {
   mode: "auto" | "encrypt" | "decrypt" | "shred";
   paths: string[];
+}
+
+export interface Mounted {
+  id: string;
+  path: string;
+  letter: string;
+  hidden: boolean;
+  protected: boolean;
+  readOnly: boolean;
+  size: number;
+}
+
+export interface VaultCred {
+  password: string;
+  keyfiles: string[];
+  pim: number;
+}
+
+export interface MountRequest {
+  path: string;
+  password: string;
+  keyfiles: string[];
+  pim: number;
+  protectPassword: string | null;
+  protectKeyfiles: string[];
+  protectPim: number;
+  readOnly: boolean;
+  letter: string | null;
+  format: string | null;
+  label: string | null;
+}
+
+export interface BitlockerVolume {
+  mount: string;
+  type: string;
+  status: string;
+  protection: string;
+  percent: number;
+  method: string;
+  recovery: number;
 }
 
 export type KdfLevel = "standard" | "strong" | "paranoid";
@@ -95,6 +135,25 @@ export const api = {
   contactImportText: (text: string) => invoke<KeyEntry>("contact_import_text", { text }),
   contactImportFile: (path: string) => invoke<KeyEntry>("contact_import_file", { path }),
   keyDelete: (id: string) => invoke<void>("key_delete", { id }),
+  vaultServiceStatus: () => invoke<boolean>("vault_service_status"),
+  vaultList: () => invoke<Mounted[]>("vault_list"),
+  vaultMount: (req: MountRequest) => invoke<Mounted>("vault_mount", { req }),
+  vaultUnmount: (id: string) => invoke<void>("vault_unmount", { id }),
+  vaultUnmountAll: () => invoke<void>("vault_unmount_all"),
+  vaultCreate: (req: {
+    jobId: string;
+    path: string;
+    size: number;
+    filesystem: string;
+    label: string;
+    outer: VaultCred;
+    hidden: { size: number; filesystem: string; cred: VaultCred } | null;
+  }) => invoke<Mounted | null>("vault_create", { req }),
+  vaultChangePassword: (path: string, old: VaultCred, next: VaultCred) => invoke<string>("vault_change_password", { path, old, new: next }),
+  vaultRestoreHeaders: (path: string, cred: VaultCred) => invoke<void>("vault_restore_headers", { path, cred }),
+  vaultCapacity: (size: number) => invoke<number>("vault_capacity", { size }),
+  bitlockerStatus: () => invoke<BitlockerVolume[]>("bitlocker_status"),
+  bitlockerOpenSettings: () => invoke<void>("bitlocker_open_settings"),
 };
 
 export function isCmdError(e: unknown): e is CmdError {

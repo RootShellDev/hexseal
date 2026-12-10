@@ -2,7 +2,7 @@ import type { KeyEntry, PathInfo } from "./lib/api";
 import { api } from "./lib/api";
 import { settings } from "./lib/settings";
 
-export type View = "encrypt" | "decrypt" | "keys" | "shred" | "settings";
+export type View = "encrypt" | "decrypt" | "vaults" | "keys" | "shred" | "settings";
 
 export const store = {
   view: "encrypt" as View,

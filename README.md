@@ -24,6 +24,9 @@
 - **Cascade mode** – optionally AES-256-GCM *and* XChaCha20-Poly1305, so the data stays protected even if one cipher is ever broken.
 - **Hidden file names** – optionally stores the real name only inside the encrypted data.
 - **Verified writes** – every file is re-read and authenticated before the job is reported as successful.
+- **Vaults as drives** – encrypted containers appear in Explorer with their own drive letter (NTFS or exFAT), no extra driver required.
+- **Hidden volumes** – a second vault inside the vault with its own password, impossible to prove; protection mode prevents accidental overwrites.
+- **BitLocker overview** – status of all drives, including a warning when no recovery key exists.
 - **Shredder** – overwrite and delete originals (1, 3 or 7 passes).
 - **10 languages** – Deutsch, English, Français, Español, Italiano, Nederlands, Polski, Português (BR), Türkçe, Русский.
 - **Dark & light design**, Explorer context menu, `.hxs` file association, installer for 32 and 64 bit.
@@ -39,7 +42,9 @@ VeraCrypt is an excellent, independently audited tool for full-disk and containe
 | Memory-hard password KDF | ✅ Argon2id | ✅ Argon2id (non-system volumes) |
 | Encrypt single files / folders without a container | ✅ | ❌ |
 | Cipher cascades | ✅ | ✅ |
-| Full-disk / system encryption, hidden volumes | ❌ | ✅ |
+| Encrypted drives with a drive letter | ✅ | ✅ |
+| Hidden volumes with protection mode | ✅ | ✅ |
+| System drive C: | via BitLocker | ✅ own boot loader |
 | Independent security audit | ⏳ not yet | ✅ |
 
 ## Screenshots
@@ -57,6 +62,8 @@ VeraCrypt is an excellent, independently audited tool for full-disk and containe
 ## Usage
 
 **Encrypt:** add files or folders → enter a password (or use *Generate*) → optionally add keyfiles or PQ recipients → **Encrypt**. The result is `name.hxs` next to the original.
+
+**Vault:** *Vaults* → *New vault* → choose location, size and password. Then *Mount* – the vault appears as a drive. Windows asks for administrator rights the first time per session.
 
 **Decrypt:** open a `.hxs` file → enter the password or choose *My key* → **Decrypt**.
 

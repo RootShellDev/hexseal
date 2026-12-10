@@ -102,7 +102,10 @@ fn tampering_is_detected() {
     f.write_all(&[0xFF]).unwrap();
     drop(f);
     let v = Volume::open(&p, &cred("pw"), None, false).unwrap();
-    assert!(matches!(v.read_sectors(5, &mut vec![0u8; SECTOR]), Err(Error::Tampered)));
+    // Outer volume: no error (deniability), but the data is no longer the original.
+    let mut bad = vec![0u8; SECTOR];
+    v.read_sectors(5, &mut bad).unwrap();
+    assert_ne!(bad, pattern(1, SECTOR));
     let mut ok = vec![0u8; SECTOR];
     v.read_sectors(6, &mut ok).unwrap();
     assert_eq!(ok, pattern(2, SECTOR));
@@ -115,7 +118,36 @@ fn tampering_is_detected() {
     sw[s(7)..s(8)].copy_from_slice(&raw[s(6)..s(7)]);
     fs::write(&p, &sw).unwrap();
     let v = Volume::open(&p, &cred("pw"), None, false).unwrap();
-    assert!(v.read_sectors(6, &mut vec![0u8; SECTOR]).is_err());
+    let mut x = vec![0u8; SECTOR];
+    v.read_sectors(6, &mut x).unwrap();
+    assert_ne!(x, pattern(2, SECTOR));
+}
+
+#[test]
+fn hidden_volume_is_strict_and_outer_view_is_deniable() {
+    let t = tempfile::tempdir().unwrap();
+    let p = t.path().join("t");
+    Volume::create(&p, &CreateOptions { size: 8 * MB, outer: cred("o"), hidden: Some((2 * MB, cred("h"))) }, &(), &AtomicBool::new(false)).unwrap();
+    let h = Volume::open(&p, &cred("h"), None, false).unwrap();
+    h.write_sectors(1, &pattern(9, SECTOR)).unwrap();
+    drop(h);
+    // The outer volume can read its whole range, hidden area included, without errors.
+    let o = Volume::open(&p, &cred("o"), None, true).unwrap();
+    let mut all = vec![0u8; o.sector_count() as usize * SECTOR];
+    o.read_sectors(0, &mut all).unwrap();
+    drop(o);
+    // Flip a byte in the hidden volume's sector 1: the hidden volume refuses it.
+    let raw = fs::read(&p).unwrap();
+    let total = raw.len() as u64;
+    let outer_sectors = (total - 256 * 1024) / PHYS as u64;
+    let hidden_sectors = 2 * MB / SECTOR as u64;
+    let off = 128 * 1024 + (outer_sectors - hidden_sectors + 1) * PHYS as u64 + 50;
+    let mut f = fs::OpenOptions::new().write(true).open(&p).unwrap();
+    f.seek(SeekFrom::Start(off)).unwrap();
+    f.write_all(&[raw[off as usize] ^ 1]).unwrap();
+    drop(f);
+    let h = Volume::open(&p, &cred("h"), None, false).unwrap();
+    assert!(matches!(h.read_sectors(1, &mut vec![0u8; SECTOR]), Err(Error::Tampered)));
 }
 
 #[test]
