@@ -54,14 +54,13 @@ if ($newText -ne $confText) {
     Write-Host "  Public key written to tauri.conf.json" -ForegroundColor Green
 }
 $env:TAURI_SIGNING_PRIVATE_KEY = (Get-Content $keyFile -Raw).Trim()
-$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
 
 Step "Running crypto test suite"
 Run "cargo test -p hexseal-core --release"
 
 foreach ($t in $targets) {
     Step "Building installer for $($t.triple)"
-    Run "npx tauri build --target $($t.triple)"
+    Run "node scripts/tauri-build.mjs --target $($t.triple)"
 }
 
 # ------------------------------------------------------------ release files
