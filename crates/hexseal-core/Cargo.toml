@@ -1,0 +1,27 @@
+[package]
+name = "hexseal-core"
+description = "HexSeal encryption engine: Argon2id, XChaCha20-Poly1305 STREAM, hybrid ML-KEM-1024 + X25519"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+aes-gcm = "0.10"
+argon2 = { version = "0.5", features = ["zeroize"] }
+base64 = "0.22"
+chacha20poly1305 = "0.10"
+hkdf = "0.12"
+kem = "=0.3.0-pre.0"
+ml-kem = { version = "0.2.3", features = ["zeroize", "deterministic"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+sha2 = "0.10"
+tar = "0.4.46"
+thiserror = "2.0.21"
+unicode-normalization = "0.1.26"
+x25519-dalek = { version = "2", features = ["static_secrets", "zeroize"] }
+zeroize = "1.9.2"
+
+[dev-dependencies]
+tempfile = "3.27.0"

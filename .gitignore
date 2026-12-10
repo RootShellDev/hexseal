@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+src-tauri/gen/
+*.hxs
+*.hxid
+.DS_Store
+Thumbs.db
+build.log
+build-done.txt

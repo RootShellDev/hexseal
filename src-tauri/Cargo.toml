@@ -1,0 +1,26 @@
+[package]
+name = "hexseal"
+description = "HexSeal – post-quantum file and folder encryption"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "hexseal_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+hexseal-core = { path = "../crates/hexseal-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+zeroize = "1"
+zxcvbn = "3.1.2"
+
+[build-dependencies]
+tauri-build = "2"

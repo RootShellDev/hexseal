@@ -1,0 +1,26 @@
+{
+  "name": "hexseal",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "tauri": "tauri",
+    "icons": "tauri icon assets/logo-1024.png -o src-tauri/icons",
+    "release:x64": "tauri build --target x86_64-pc-windows-msvc",
+    "release:x86": "tauri build --target i686-pc-windows-msvc"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-opener": "^2.7.3"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

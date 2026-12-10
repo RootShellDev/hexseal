@@ -1,0 +1,89 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "HexSeal",
+  "mainBinaryName": "HexSeal",
+  "version": "1.0.0",
+  "identifier": "org.rootshelldev.hexseal",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "HexSeal",
+        "width": 1200,
+        "height": 780,
+        "minWidth": 960,
+        "minHeight": 640,
+        "center": true,
+        "decorations": false,
+        "dragDropEnabled": true,
+        "backgroundColor": "#0A0E13"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: asset:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "RootShellDev",
+    "copyright": "© 2026 RootShellDev",
+    "homepage": "https://rootshelldev.org",
+    "category": "Utility",
+    "shortDescription": "Post-quantum encryption for files and folders",
+    "longDescription": "HexSeal encrypts files, folders and images with Argon2id, XChaCha20-Poly1305 and hybrid ML-KEM-1024 + X25519 post-quantum key exchange.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "hxs"
+        ],
+        "name": "HexSeal.Container",
+        "description": "HexSeal encrypted file",
+        "role": "Editor",
+        "mimeType": "application/x-hexseal"
+      }
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": true,
+        "languages": [
+          "German",
+          "English",
+          "French",
+          "Spanish",
+          "Italian",
+          "Dutch",
+          "Polish",
+          "PortugueseBR",
+          "Turkish",
+          "Russian"
+        ],
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "windows/nsis-header.bmp",
+        "sidebarImage": "windows/nsis-sidebar.bmp",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    }
+  }
+}
