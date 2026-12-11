@@ -98,7 +98,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMxQTMyMzQ0NDIzMzkwNUEKUldSYWtETkNSQ09qd2VlQ2Z0ekZ5c2MyM2tYdFNzbFlCcXpVKzh4UXBkbzNmNWVpY1JOY0dzRmoK",
       "endpoints": [
         "https://github.com/RootShellDev/hexseal/releases/latest/download/latest.json"
       ],
