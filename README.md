@@ -27,9 +27,10 @@
 - **Vaults as drives** – encrypted containers appear in Explorer with their own drive letter (NTFS or exFAT), no extra driver required.
 - **Hidden volumes** – a second vault inside the vault with its own password, impossible to prove; protection mode prevents accidental overwrites.
 - **BitLocker overview** – status of all drives, including a warning when no recovery key exists.
+- **Automatic updates** – checks for a new release at startup, downloads and installs it. Every update is verified against the RootShellDev signature first; can be turned off in *Settings*.
 - **Shredder** – overwrite and delete originals (1, 3 or 7 passes).
 - **10 languages** – Deutsch, English, Français, Español, Italiano, Nederlands, Polski, Português (BR), Türkçe, Русский.
-- **Dark & light design**, Explorer context menu, `.hxs` file association, installer for 32 and 64 bit.
+- **Dark & light design**, Explorer context menu, `.hxs` and `.hxv` file associations, installer for 32 and 64 bit.
 
 ## How HexSeal compares to VeraCrypt
 
@@ -44,6 +45,7 @@ VeraCrypt is an excellent, independently audited tool for full-disk and containe
 | Cipher cascades | ✅ | ✅ |
 | Encrypted drives with a drive letter | ✅ | ✅ |
 | Hidden volumes with protection mode | ✅ | ✅ |
+| Signed automatic updates | ✅ | ❌ |
 | System drive C: | via BitLocker | ✅ own boot loader |
 | Independent security audit | ⏳ not yet | ✅ |
 

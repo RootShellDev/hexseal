@@ -27,9 +27,10 @@
 - **Tresore als Laufwerk** – verschlüsselte Container erscheinen im Explorer mit eigenem Laufwerksbuchstaben (NTFS oder exFAT), ohne zusätzlichen Treiber.
 - **Versteckte Volumes** – ein zweiter Tresor im Tresor mit eigenem Passwort, nicht nachweisbar; Schutzmodus verhindert versehentliches Überschreiben.
 - **BitLocker-Übersicht** – Status aller Laufwerke inklusive Warnung bei fehlendem Wiederherstellungsschlüssel.
+- **Automatische Updates** – prüft beim Start auf ein neues Release, lädt es herunter und installiert es. Jedes Update wird vorher mit der Signatur von RootShellDev geprüft; abschaltbar in den *Einstellungen*.
 - **Schredder** – Originale überschreiben und löschen (1, 3 oder 7 Durchläufe).
 - **10 Sprachen** – Deutsch, English, Français, Español, Italiano, Nederlands, Polski, Português (BR), Türkçe, Русский.
-- **Dunkles & helles Design**, Explorer-Kontextmenü, `.hxs`-Dateizuordnung, Installer für 32 und 64 Bit.
+- **Dunkles & helles Design**, Explorer-Kontextmenü, `.hxs`- und `.hxv`-Dateizuordnung, Installer für 32 und 64 Bit.
 
 ## HexSeal im Vergleich zu VeraCrypt
 
@@ -44,6 +45,7 @@ VeraCrypt ist ein hervorragendes, unabhängig auditiertes Werkzeug für Festplat
 | Verschlüsselungs-Kaskaden | ✅ | ✅ |
 | Verschlüsselte Laufwerke mit Laufwerksbuchstaben | ✅ | ✅ |
 | Versteckte Volumes mit Schutzmodus | ✅ | ✅ |
+| Signierte automatische Updates | ✅ | ❌ |
 | Systemlaufwerk C: | über BitLocker | ✅ eigener Bootloader |
 | Unabhängiges Sicherheits-Audit | ⏳ noch nicht | ✅ |
 
